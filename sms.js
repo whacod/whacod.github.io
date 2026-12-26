@@ -9,6 +9,7 @@ const PROVIDERS = {
     "smscode_wa": { name: "WCOD", url: "https://wcod.camarugulam.workers.dev", currency: "IDR", minPrice: 0, maxPrice: 100000 },
     "otpinstan_wa": { name: "WINS", url: "https://wins.camarugulam.workers.dev", currency: "IDR", minPrice: 0, maxPrice: 100000 },
     "nokospusat_wa": { name: "WNOK", url: "https://wnokos.camarugulam.workers.dev", currency: "IDR", minPrice: 0, maxPrice: 100000 },
+    "jasaotp_wa": { name: "WJSO", url: "https://jso.camarugulam.workers.dev", currency: "IDR", minPrice: 0, maxPrice: 100000 },
 };
 
 let activeProviderKey = localStorage.getItem('xurel_provider') || "smscode_wa";
@@ -494,7 +495,7 @@ async function loadSmsPrices() {
         let idr = isUsd ? (parseFloat(i.price) * currentUsdRate) : parseFloat(i.price); 
         return idr >= cMin && idr <= cMax && (i.available === undefined || i.available > 0); 
     }).forEach(i => {
-        // 1. Jika API memiliki operatorStock (WSVC / smsvirt_wa)
+        // 1. Jika API memiliki operatorStock (WSVC / smsvirt_wa & WJSO / jasaotp_wa)
         if (i.operatorStock) {
             normalizedPrices.push({ pid: i.id, price: i.price, opCode: 'any', opName: 'ANY (ACAK)', isCatalog: false });
             let opList = Array.isArray(i.operatorStock) ? i.operatorStock : Object.keys(i.operatorStock);
@@ -640,6 +641,7 @@ function createCardHTML(oId, phone, priceDisplay, resendState, cancelState, repl
     
     let bColor = activeProviderKey === "otpinstan_wa" ? "#00a884" 
                : activeProviderKey === "nokospusat_wa" ? "#0984e3"
+               : activeProviderKey === "jasaotp_wa" ? "#e67e22"
                : "#25D366"; 
     
     const phoneColorStyle = isRecycled ? 'color: var(--fb-red);' : '';
