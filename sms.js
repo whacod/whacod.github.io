@@ -806,33 +806,40 @@ export function localHideSmsCard(id) {
 }
 window.localHideSmsCard = localHideSmsCard;
 
-function stripCountryCodeForCopy(phone) {
-    let clean = String(phone || '').replace(/[\s+\-]/g, '');
+function formatPhoneForCopy(phone) {
+    let clean = String(phone || '').replace(/[\s\-]/g, '');
 
-    if (activeCountry === 'PH' && clean.startsWith('63')) {
-        return clean.slice(2);
+    if (clean.startsWith('+')) {
+        return clean;
     }
 
-    if (activeCountry === 'ID' && clean.startsWith('62')) {
-        return clean.slice(2);
+    if (activeCountry === 'PH') {
+        if (clean.startsWith('63')) return '+' + clean;
+        if (clean.startsWith('09')) return '+63' + clean.slice(1);
+        return '+63' + clean;
     }
 
-    if (activeCountry === 'ID' && clean.startsWith('08')) {
-        return clean.slice(1);
-    }
-
-    if (activeCountry === 'PH' && clean.startsWith('09')) {
-        return clean.slice(1);
+    if (activeCountry === 'ID') {
+        if (clean.startsWith('62')) return '+' + clean;
+        if (clean.startsWith('0')) return '+62' + clean.slice(1);
+        return '+62' + clean;
     }
 
     return clean;
 }
 
 export function copyPhoneNumber(txt, iconId) {
-    const numberToCopy = stripCountryCodeForCopy(txt);
+    const numberToCopy = formatPhoneForCopy(txt);
     navigator.clipboard.writeText(numberToCopy);
     const icon = document.getElementById(iconId);
-    if(icon) { icon.className = "fa-solid fa-circle-check"; icon.style.color = "var(--fb-green)"; setTimeout(() => { icon.className = "fa-regular fa-copy"; icon.style.color = "var(--fb-muted)"; }, 1500); }
+    if(icon) {
+        icon.className = "fa-solid fa-circle-check";
+        icon.style.color = "var(--fb-green)";
+        setTimeout(() => {
+            icon.className = "fa-regular fa-copy";
+            icon.style.color = "var(--fb-muted)";
+        }, 1500);
+    }
 }
 window.copyPhoneNumber = copyPhoneNumber;
 
