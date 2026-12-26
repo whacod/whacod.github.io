@@ -813,19 +813,17 @@ function formatPhoneForCopy(phone) {
         return clean;
     }
 
+    // Deteksi langsung dari awalan nomor (prioritas utama)
+    if (clean.startsWith('63')) return '+' + clean;
+    if (clean.startsWith('62')) return '+' + clean;
+    if (clean.startsWith('09')) return '+63' + clean.slice(1);
+    if (clean.startsWith('08')) return '+62' + clean.slice(1);
+
+    // Fallback jika awalan tidak jelas, baru ikuti dropdown negara
     if (activeCountry === 'PH') {
-        if (clean.startsWith('63')) return '+' + clean;
-        if (clean.startsWith('09')) return '+63' + clean.slice(1);
-        return '+63' + clean;
+        return clean.startsWith('0') ? '+63' + clean.slice(1) : '+63' + clean;
     }
-
-    if (activeCountry === 'ID') {
-        if (clean.startsWith('62')) return '+' + clean;
-        if (clean.startsWith('0')) return '+62' + clean.slice(1);
-        return '+62' + clean;
-    }
-
-    return clean;
+    return clean.startsWith('0') ? '+62' + clean.slice(1) : '+62' + clean;
 }
 
 export function copyPhoneNumber(txt, iconId) {
